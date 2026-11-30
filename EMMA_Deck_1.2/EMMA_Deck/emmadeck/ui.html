@@ -1,0 +1,197 @@
+<!doctype html><html lang="ro"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EMMA Deck</title>
+<style>
+:root{--h:28;--bg:#0e1013;--panel:#161a20;--p2:#1d222a;--line:#2a303a;--txt:#e8ebf0;--dim:#8b94a3;--acc:hsl(var(--h),100%,56%);--acc2:hsl(var(--h),100%,70%);--ok:#3ddc97;--bad:#ff6b6b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.4 Inter,system-ui,"Segoe UI",Arial,sans-serif}
+header{display:flex;gap:12px;align-items:center;padding:0 20px;height:54px;border-bottom:1px solid var(--line);background:var(--panel)}
+header b{font-size:18px;font-weight:800;letter-spacing:.4px;white-space:nowrap}header b i{color:var(--acc);font-style:normal}
+.pill{padding:4px 12px;border-radius:99px;background:var(--p2);border:1px solid var(--line);color:var(--dim);font-size:12.5px;white-space:nowrap}.pill.on{color:var(--ok);border-color:#1f5a41;background:#10241b}
+.logo{display:none}
+.layout{display:grid;grid-template-columns:250px minmax(0,1fr) 340px;min-height:calc(100vh - 54px)}
+#side{background:var(--panel);border-right:1px solid var(--line);padding:18px 12px;overflow:auto}
+#side h4{color:var(--dim);font-size:11.5px;letter-spacing:1.5px;text-transform:uppercase;margin:4px 8px 10px}
+.sc{display:flex;align-items:center;gap:11px;padding:10px;border-radius:12px;margin-bottom:5px;color:var(--dim);cursor:pointer;border:1px solid transparent}
+.sc:hover{background:var(--p2)}.sc.on{background:linear-gradient(90deg,hsla(var(--h),90%,30%,.35),var(--p2));color:var(--txt);border-color:hsla(var(--h),90%,45%,.45)}
+.sc i{width:32px;height:32px;border-radius:9px;background:var(--p2);display:grid;place-items:center;font-style:normal;font-size:16px;flex:none}.sc.on i{background:var(--bg)}
+.sc div{flex:1;min-width:0}.sc small{display:block;font-size:11.5px;color:var(--dim)}
+.x{padding:2px 7px;border-radius:7px;font-size:12px;line-height:1;background:none;border:0;color:var(--dim)}.x:hover{color:var(--bad)}
+.add2{display:flex;gap:6px;margin:8px 4px 0}.add2 input{margin:0;flex:1;min-width:0}.add2 button{padding:8px 10px}
+.mainc{padding:18px 20px;min-width:0}.rightc{padding:18px 18px 18px 0}
+.dev{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px}
+svg{width:100%;height:auto;display:block}.c{cursor:pointer}.c .sh{fill:#222831;stroke:#343b47;stroke-width:1.5;transition:.15s}
+.c.on .sh{stroke:var(--acc);filter:drop-shadow(0 0 2.5px hsla(var(--h),100%,56%,.5))}.c:hover .sh{stroke:#fff}.c.sel .sh{stroke:#fff;stroke-width:2.6;filter:drop-shadow(0 0 4px #fff)}
+.c.flash .sh{fill:var(--acc)}.c text{fill:#cfd5df;font-size:7.5px;text-anchor:middle;pointer-events:none}
+.body{fill:#12151a;stroke:#2a303a;stroke-width:2}
+.bdr{fill:#1a1f27;stroke:var(--acc);stroke-width:.8}.bdt{fill:var(--acc2);font-size:7px;text-anchor:middle;font-weight:700;pointer-events:none}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+h2{margin:0 0 4px;font-size:18px}.dim{color:var(--dim)}
+button,select,input{font:inherit;color:var(--txt);background:var(--p2);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+button{cursor:pointer}button:disabled{opacity:.4;cursor:default}
+button.pri{background:var(--acc);color:#1a0d00;border:0;font-weight:700;width:100%;padding:12px}
+button.pri.wait{background:var(--acc2);animation:p 1s infinite}@keyframes p{50%{opacity:.55}}
+select,input{width:100%;margin-top:6px}input[type=range]{border:0;background:none;accent-color:var(--acc)}
+.row{margin-top:14px}.ok{color:var(--ok)}.bad{color:var(--bad)}
+.cust{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}.cust .chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip{padding:7px 12px;border-radius:9px;background:var(--p2);border:1px solid #343b47;cursor:grab}.chip.on{border-color:var(--acc)}
+.chip.sel{border-color:#fff;border-width:2px}.chip.flash{background:var(--acc);color:#111}.cust .add{display:flex;gap:8px}.cust .add input{margin:0;flex:1}.cust .add select{margin:0;width:auto}
+.strip{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.mchip{padding:5px 11px;border-radius:99px;background:var(--p2);border:1px solid var(--line);font-size:12.5px;color:var(--dim)}.mchip b{color:var(--acc2)}
+.und{margin-left:auto;border-color:hsla(var(--h),90%,45%,.6);color:var(--acc2)}
+footer{padding:0 20px 18px;color:var(--dim)}code{background:var(--p2);padding:1px 6px;border-radius:5px}
+.sw{width:18px;height:18px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0}.sw.on{border-color:#fff}
+#rm{display:none;position:fixed;inset:0;background:rgba(5,6,8,.72);z-index:9;align-items:center;justify-content:center}#rm.show{display:flex}
+.rbox{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;width:640px;max-width:94vw;max-height:90vh;overflow:auto}
+.rrow{display:flex;gap:10px;align-items:center;margin-top:8px}.rrow select{flex:1.3;margin:0}.rrow input{flex:1;margin:0;padding:0}.rrow b{width:58px;text-align:right}
+@media(max-width:1100px){.layout{grid-template-columns:210px 1fr}.rightc{grid-column:1/-1;padding:0 20px 20px}}
+</style>
+<header><b>EMMA<i>.</i>deck</b><span class="pill" id="ver"></span><span class="pill" id="pl">Lightroom</span><span class="pill" id="pm">Mod HSL: Hue</span>
+<span class="dim" id="last">Misca ceva pe aparat...</span><span style="margin-left:auto;display:flex;gap:5px;align-items:center" id="sws"></span></header>
+<div class="layout"><div id="side"></div>
+<div class="mainc"><div class="dev"><svg id="svg" viewBox="100 212 610 246"></svg>
+<div class="cust"><b>Butoanele tale in plus</b> <span class="dim">— trage-le cu mouse-ul pe poza aparatului, unde vrei</span>
+<div class="chips" id="chips"></div>
+<div class="add"><input id="cn" placeholder="Nume, ex: Crop"><select id="ck"><option value="button">buton</option><option value="knob">cursor rotativ</option></select><button id="ca">+ Adauga</button></div></div></div>
+<div class="strip" id="mv"></div></div>
+<div class="rightc"><div class="panel" id="quick"></div>
+<div class="panel"><b>Crop: zoom automat la rotire</b>
+<div class="dim" style="margin:4px 0 8px">Cand rotesti cropul, cadrul se strange singur ca sa nu apara colturi negre. <span id="cfv"></span></div>
+<input type="range" id="cf" min="0" max="2" step="0.05" value="1" style="padding:0"><div class="dim">0 = oprit · 1 = exact cat trebuie · 2 = mai mult zoom</div></div>
+<div class="panel" id="panel"><h2>Alege un control</h2><p class="dim">Click pe un buton din poza aparatului.</p></div></div></div>
+<footer id="foot"></footer><div id="rm"></div>
+<script>
+let C=[],TURN=[],PRESS=[],sel=null,S=null,SVGNS="http://www.w3.org/2000/svg";
+const $=id=>document.getElementById(id);
+async function post(u,d){const r=await fetch(u,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(d||{})});return r.json()}
+function el(n,a,p){const e=document.createElementNS(SVGNS,n);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e}
+function draw(){const s=$("svg");el("rect",{x:104,y:216,width:602,height:238,rx:26,class:"body"},s);
+ for(const c of C){const g=el("g",{class:"c","data-id":c.id},s);let sh;
+  if(c.kind=="fader"){sh=el("rect",{x:c.x-7,y:c.y-32,width:14,height:64,rx:5},g);}
+  else if(c.kind=="knob"){sh=el("circle",{cx:c.x,cy:c.y,r:c.id=="Dial"?24:11},g);}
+  else{sh=el("rect",{x:c.x-12,y:c.y-7,width:24,height:14,rx:4},g);}
+  sh.setAttribute("class","sh");
+  const t=el("text",{x:c.x,y:c.kind=="fader"?c.y-36:(c.kind=="knob"?c.y+(c.id=="Dial"?3:2.5):c.y+2.7)},g);
+  t.textContent=c.kind=="fader"?c.id:(c.label.length>9?c.label.slice(0,8):c.label);
+  g.onclick=()=>{sel=c.id;panel()};}
+}
+function ctl(id){return C.find(c=>c.id==id)||(S&&S.custom.map(x=>({id:x.id,label:x.label,kind:x.kind,x:x.x,custom:1})).find(c=>c.id==id))}
+function svgPt(ev){const s=$("svg"),p=s.createSVGPoint();p.x=ev.clientX;p.y=ev.clientY;return p.matrixTransform(s.getScreenCTM().inverse())}
+function drawCustom(){const s=$("svg");s.querySelectorAll(".cx").forEach(n=>n.remove());
+ for(const c of S.custom){if(c.x==null)continue;const g=el("g",{class:"c cx","data-id":c.id},s);
+  const sh=c.kind=="knob"?el("circle",{cx:c.x,cy:c.y,r:11},g):el("rect",{x:c.x-14,y:c.y-7,width:28,height:14,rx:4},g);sh.setAttribute("class","sh");sh.setAttribute("stroke-dasharray","3 2");
+  const t=el("text",{x:c.x,y:c.y+2.7},g);t.textContent=c.label.length>9?c.label.slice(0,8):c.label;
+  g.onpointerdown=ev=>{ev.preventDefault();g.setPointerCapture(ev.pointerId);const st=svgPt(ev);let moved=false;
+   g.onpointermove=e2=>{const p=svgPt(e2);if(Math.abs(p.x-st.x)+Math.abs(p.y-st.y)>3)moved=true;if(moved){sh.setAttribute(c.kind=="knob"?"cx":"x",p.x-(c.kind=="knob"?0:14));sh.setAttribute(c.kind=="knob"?"cy":"y",p.y-(c.kind=="knob"?0:7));t.setAttribute("x",p.x);t.setAttribute("y",p.y+2.7);g._p=p}};
+   g.onpointerup=async()=>{g.onpointermove=g.onpointerup=null;if(moved&&g._p){await post("/api/place",{id:c.id,x:g._p.x,y:g._p.y});S.custom.find(z=>z.id==c.id).x=g._p.x}else{sel=c.id;lastPanelKey="";panel()}poll()}}}}
+function chips(){const h=$("chips");if(!S)return;const k=JSON.stringify(S.custom);if(h.dataset.k!=k){h.dataset.k=k;h.innerHTML="";drawCustom();
+ for(const c of S.custom){if(c.x!=null)continue;const d=document.createElement("div");d.draggable=true;d.ondragstart=e=>{e.dataTransfer.setData("text/plain",c.id)};d.className="chip";d.dataset.id=c.id;d.textContent=c.label+(c.kind=="knob"?" ⟳":"");d.onclick=()=>{sel=c.id;lastPanelKey="";panel()};h.appendChild(d)}}
+ for(const d of h.children){const id=d.dataset.id;d.className="chip"+(S.bindings[id]?" on":"")+(id==sel?" sel":"")+(S.flash.includes(id)?" flash":"")}}
+function panel(){if(!sel||!S)return;const c=ctl(sel),b=S.bindings[sel],P=$("panel");
+ const learning=S.learn==sel,r=S.result&&S.result.id==sel&&Date.now()/1000-S.result.t<8?S.result:null;
+ const opts=(c.kind=="button"?PRESS:TURN).map(o=>`<option value="${o[1]}" ${b&&b.spec==o[1]?"selected":""}>${o[0]}</option>`).join("");
+ const custom=b&&(b.spec.startsWith("keys:")||b.spec.startsWith("keys2:"))&&!PRESS.concat(TURN).some(o=>o[1]==b.spec)?`<option value="${b.spec}" selected>${b.spec}</option>`:"";
+ const how=c.kind=="button"?"APASA butonul":"ROTESTE butonul / misca cursorul";
+ P.innerHTML=`<h2>${c.label}</h2><div class="dim">${b?`Atribuit: <code>${b.key}</code> · ${b.enc}`:"Neatribuit"}</div>
+ <div class="row"><button class="pri ${learning?"wait":""}" id="bl">${learning?"Acum "+how.toLowerCase()+" pe aparat… (click = anuleaza)":"1 · Invata de pe aparat"}</button>
+ ${r?`<div class="ok" style="margin-top:8px">Salvat ✓ ${r.key} (${r.enc})${r.moved_from.length?` · mutat de la ${r.moved_from.join(", ")}`:""}</div>`:""}</div>
+ <div class="row"><div class="dim">2 · Ce face în Lightroom</div><select id="sa" ${b?"":"disabled"}>${custom}${opts}</select>
+ ${b&&c.kind=="button"?`<input id="kc" placeholder="sau tasta proprie, ex: ctrl+alt+z sau enter">`:""}
+ ${b&&c.kind=="knob"?`<input id="kc2" placeholder="sau taste proprii: dreapta|stanga, ex: plus|minus">`:""}</div>
+ ${b&&c.kind=="knob"&&b.enc!="abs"?`<div class="row"><div class="dim">Viteza rotirii: <b id="sv">${b.speed}×</b></div><input type="range" id="sp" min="-1" max="1" step="0.05" value="${Math.log10(b.speed)}" style="padding:0"></div>`:""}
+ <div class="row"><button id="bc" ${b?"":"disabled"}>Sterge atribuirea</button>${c.custom?` <button id="br">Sterge butonul din lista</button>`:""}${c.custom&&c.x!=null?` <button id="bu">Scoate de pe poza</button>`:""}</div>
+ <p class="dim" style="margin-top:14px">Dupa ce ai atribuit, controlul merge imediat în Lightroom. Testeaza-l pe loc.</p>`;
+ $("bl").onclick=()=>learning?post("/api/cancel").then(poll):post("/api/learn",{id:sel}).then(poll);
+ $("sa").onchange=e=>post("/api/action",{id:sel,spec:e.target.value}).then(poll);
+ const kc=$("kc");if(kc)kc.onchange=e=>{if(e.target.value.trim())post("/api/action",{id:sel,spec:"keys:"+e.target.value.trim().toLowerCase()}).then(poll)};
+ const k2=$("kc2");if(k2)k2.onchange=e=>{if(e.target.value.trim())post("/api/action",{id:sel,spec:"keys2:"+e.target.value.trim().toLowerCase()}).then(poll)};
+ const sp=$("sp");if(sp){sp.oninput=e=>{$("sv").textContent=Math.pow(10,e.target.value).toFixed(2)+"×"};sp.onchange=e=>post("/api/speed",{id:sel,mult:Math.pow(10,e.target.value)}).then(poll)}
+ const bu=$("bu");if(bu)bu.onclick=()=>post("/api/place",{id:sel,x:null,y:null}).then(poll);
+ const br=$("br");if(br)br.onclick=()=>{post("/api/remove",{id:sel}).then(()=>{sel=null;$("panel").innerHTML="<h2>Alege un control</h2>";lastPanelKey="";poll()})};
+ $("bc").onclick=()=>post("/api/clear",{id:sel}).then(poll);}
+function quick(){const q=$("quick");if(q.dataset.init&&document.activeElement&&q.contains(document.activeElement)&&!(S&&S.learn!="quick"&&q.dataset.l=="1")&&0)return;
+ const L=S&&S.learn=="quick",r=S&&S.result&&S.result.quick&&Date.now()/1000-S.result.t<10?S.result:null,tag=(L?"1":"0")+(r?r.t:"");
+ if(q.dataset.tag==tag&&q.dataset.init)return;q.dataset.init=1;q.dataset.tag=tag;
+ const kind=(q.dataset.kind||"button");
+ q.innerHTML=`<h2>Metoda rapida</h2><div class="dim">Scrii ce vrei, apoi apesi pe aparat. Gata.</div>
+ <div class="row"><div class="dim">1 · Ce vrei sa faca</div><select id="qk"><option value="button" ${kind=="button"?"selected":""}>Un BUTON (apas)</option><option value="knob" ${kind=="knob"?"selected":""}>Un CURSOR ROTATIV (rotesc)</option></select>
+ <select id="qa">${(kind=="button"?PRESS:TURN).map(o=>`<option value="${o[1]}">${o[0]}</option>`).join("")}</select>
+ <input id="qt" placeholder="sau scrie tu tasta: enter, delete, r, ctrl+alt+z${kind=="knob"?"  (rotativ: plus|minus)":""}"></div>
+ <div class="row"><div class="dim">2 · Nume (optional)</div><input id="qn" placeholder="ex: Crop"></div>
+ <div class="row"><button class="pri ${L?"wait":""}" id="qb">${L?"Acum apasa/roteste pe aparat... (click = anuleaza)":"3 · Atribuie → apoi apasa pe aparat"}</button>
+ ${r?`<div class="ok" style="margin-top:8px">Salvat ✓ ${r.quick} pe ${r.key}</div>`:""}</div>`;
+ $("qk").onchange=e=>{q.dataset.kind=e.target.value;q.dataset.tag="";quick()};
+ $("qb").onclick=async()=>{if(L){await post("/api/cancel");return poll()}
+  const t=$("qt").value.trim().toLowerCase(),k=$("qk").value;
+  const spec=t?(k=="knob"?"keys2:"+t:"keys:"+t):$("qa").value,txt=t||$("qa").selectedOptions[0].textContent;
+  const lab=$("qn").value.trim()||(t?t:"")||$("qa").selectedOptions[0].textContent;
+  const x=await post("/api/quick",{spec,kind:k,label:lab,text:txt});if(x.error)alert(x.error);poll()}}
+const HUES=[["Violet",265],["Turcoaz",175],["Albastru",215],["Roz",330],["Portocaliu",28],["Verde",140]];
+function applyHue(h){document.documentElement.style.setProperty("--h",h);const w=$("sws");if(!w.children.length){HUES.forEach(([n,v])=>{const b=document.createElement("button");b.className="sw";b.title=n;b.dataset.h=v;b.style.background=`hsl(${v},70%,55%)`;b.onclick=()=>post("/api/theme",{hue:v}).then(poll);w.appendChild(b)})}
+ for(const b of w.children)b.className="sw"+(b.dataset.h==h?" on":"")}
+let lastPanelKey="";
+async function poll(){try{S=await (await fetch("/api/state")).json()}catch(e){$("pl").textContent="aplicatia nu raspunde";return}
+ $("pl").className="pill "+(S.lr?"on":"");$("pl").textContent="Lightroom: "+(S.lr?"conectat":"neconectat");
+ applyHue(S.hue);$("ver").textContent="v"+S.version;$("pm").textContent="Mod HSL: "+S.mode+" · Dial: "+(S.dial=="crop"?"CROP":"poze");
+ if(S.last&&S.now-S.last.t<4){const known=Object.entries(S.bindings).find(([k,v])=>v.key==S.last.key);
+  $("last").innerHTML=`Ultimul semnal: <code>${S.last.key}</code> = ${S.last.val} ${known?"→ "+known[0]:"<span class='bad'>(neatribuit)</span>"}`;}
+ await syncChoices();chips();quick();side();moves();badges();{const cf=$("cf");if(document.activeElement!==cf){cf.value=S.crop_fit;$("cfv").textContent=S.crop_fit+"×"}}for(const g of document.querySelectorAll("#svg .c")){const id=g.dataset.id;
+  g.setAttribute("class","c"+(S.bindings[id]?" on":"")+(id==sel?" sel":"")+(S.flash.includes(id)?" flash":""));}
+ const key=JSON.stringify([sel,S.learn,S.result&&S.result.t,S.bindings[sel],S.custom.length]);
+ if(key!=lastPanelKey&&!(document.activeElement&&(document.activeElement.tagName=="SELECT"||document.activeElement.id=="sp"))){lastPanelKey=key;panel()}
+ $("foot").textContent=`${Object.keys(S.bindings).length} controale atribuite din ${C.length}. Se salveaza automat.`;}
+{const sv=$("svg");sv.ondragover=e=>e.preventDefault();sv.ondrop=async e=>{e.preventDefault();const id=e.dataTransfer.getData("text/plain"),p=svgPt(e);if(id){await post("/api/place",{id,x:p.x,y:p.y});poll()}}}
+{const cf=$("cf");cf.oninput=e=>{$("cfv").textContent=e.target.value+"×"};cf.onchange=e=>post("/api/cropfit",{value:e.target.value}).then(poll)}
+$("ca").onclick=async()=>{const r=await post("/api/add",{label:$("cn").value,kind:$("ck").value});if(r.id){$("cn").value="";sel=r.id;await poll();lastPanelKey="";panel()}else alert(r.error)};
+let choicesKey="";
+async function syncChoices(){const k=JSON.stringify([Object.keys(S.recipes),S.profiles]);if(k==choicesKey)return;choicesKey=k;
+ const j=await (await fetch("/api/controls")).json();C=C.length?C:j.controls;TURN=j.turn;PRESS=j.press;lastPanelKey="";const q=$("quick");if(q)q.dataset.tag=""}
+(async()=>{const j=await (await fetch("/api/controls")).json();C=j.controls;TURN=j.turn;PRESS=j.press;draw();poll();setInterval(poll,250)})();
+
+/* ===== scene (profile care se salveaza singur) ===== */
+function side(){const k=JSON.stringify([S.profiles,S.scene,Object.keys(S.recipes)]);const h=$("side");if(h.dataset.k==k)return;h.dataset.k=k;
+ const ic=["🗂","🎨","🧑","📤","🎞","🌅"];
+ h.innerHTML=`<h4>Scene</h4>`+(S.profiles.length?S.profiles.map((n,i)=>`<div class="sc ${n==S.scene?"on":""}" data-n="${n}"><i>${ic[i%ic.length]}</i><div>${n}<small>${n==S.scene?"activa · se salveaza singura":"click = incarca"}</small></div><button class="x" data-d="${n}" title="Sterge scena">✕</button></div>`).join(""):`<div class="dim" style="padding:6px 8px">Nicio scena. Atribuie controalele, apoi salveaza-le ca scena (ex: Culling, Culoare).</div>`)+
+ `<div class="add2"><input id="sn" placeholder="scena noua"><button id="ss">Salveaza</button></div>
+ <h4 style="margin-top:22px">Retete</h4>`+Object.keys(S.recipes).sort().map(n=>`<div class="sc" data-r="${n}"><i>🧴</i><div>${n}<small>${S.recipes[n].items.length} slidere · ${Math.round(S.recipes[n].strength*100)}%</small></div></div>`).join("")+
+ `<div class="sc" id="rnew"><i>＋</i><div>Reteta noua<small>un buton = mai multe slidere</small></div></div>`;
+ h.querySelectorAll("[data-n]").forEach(e=>e.onclick=async ev=>{if(ev.target.dataset.d)return;const n=e.dataset.n;if(n==S.scene)return;
+  if(!S.scene&&!confirm("Atribuirile curente nu sunt salvate intr-o scena si se pierd. Continui?"))return;
+  const r=await post("/api/scene_load",{name:n});if(r.error)alert(r.error);sel=null;lastPanelKey="";poll()});
+ h.querySelectorAll("[data-d]").forEach(b=>b.onclick=async ev=>{ev.stopPropagation();if(confirm("Sterg scena '"+b.dataset.d+"'?")){await post("/api/profile_delete",{name:b.dataset.d});poll()}});
+ h.querySelectorAll("[data-r]").forEach(e=>e.onclick=()=>recipeEditor(e.dataset.r));
+ $("rnew").onclick=()=>recipeEditor(null);
+ $("ss").onclick=async()=>{const r=await post("/api/profile_save",{name:$("sn").value});if(r.error)return alert(r.error);poll()}}
+
+/* ===== miscari recente + Undo ===== */
+function moves(){const h=$("mv");const k=JSON.stringify(S.moves.map(m=>[m.label,m.pct,m.n]));if(h.dataset.k==k)return;h.dataset.k=k;
+ h.innerHTML=(S.moves.length?S.moves.map(m=>`<span class="mchip">${m.label}${m.pct!=null?` <b>${m.pct>0?"+":""}${m.pct}%</b>`:` <b>${m.n} slidere</b>`}</span>`).join(""):`<span class="dim">Aici apar ultimele miscari. Cu butonul Undo le anulezi pe rand.</span>`)+
+ `<button class="und" id="und" ${S.moves.length?"":"disabled"}>⟲ Undo ultima miscare</button>`;
+ $("und").onclick=()=>post("/api/undo").then(poll)}
+
+/* ===== valoarea live peste aparat ===== */
+function badges(){const s=$("svg");s.querySelectorAll(".bd").forEach(n=>n.remove());
+ for(const m of S.moves){if(m.age>2.2||m.id==null)continue;const c=C.find(z=>z.id==m.id)||S.custom.find(z=>z.id==m.id&&z.x!=null);if(!c||c.x==null)continue;
+  const t=m.label+(m.pct!=null?" "+(m.pct>0?"+":"")+m.pct+"%":""),w=t.length*4.3+10,x=Math.max(104+w/2,Math.min(706-w/2,c.x)),y=c.kind=="fader"?c.y-44:c.y-22;
+  const g=el("g",{class:"bd"},s);el("rect",{x:x-w/2,y:y-8,width:w,height:13,rx:4,class:"bdr"},g);const tx=el("text",{x:x,y:y+1.5,class:"bdt"},g);tx.textContent=t;break}}
+
+/* ===== editor de retete ===== */
+function recipeEditor(name){const r=name?S.recipes[name]:{items:[{param:"Temperature",amt:0.05}],strength:1};
+ const m=$("rm");m.className="show";
+ const row=(it,i)=>`<div class="rrow"><select data-i="${i}" class="rp">${S.params.map(p=>`<option ${p==it.param?"selected":""}>${p}</option>`).join("")}</select>
+  <input type="range" class="ra" data-i="${i}" min="-50" max="50" step="0.5" value="${(it.amt*100).toFixed(1)}"><b class="rv" id="rv${i}">${(it.amt*100).toFixed(1)}%</b><button class="x rd" data-i="${i}">✕</button></div>`;
+ let items=r.items.map(i=>({...i})),strength=r.strength;
+ const draw=()=>{m.innerHTML=`<div class="rbox"><h2>${name?"Reteta: "+name:"Reteta noua"}</h2><div class="dim">Un buton de pe aparat misca toate aceste slidere deodata. Valoarea = % din intervalul sliderului (10% ≈ 25 click-uri de knob).</div>
+  <input id="rn" placeholder="Nume reteta, ex: Piele calda" value="${name||""}" ${name?"disabled":""} style="margin-top:12px">
+  <div id="rl">${items.map(row).join("")}</div><button id="ra2" style="margin-top:8px">+ Adauga slider</button>
+  <div class="row"><div class="dim">Putere: <b id="rsv">${Math.round(strength*100)}%</b></div><input type="range" id="rs" min="0" max="200" step="5" value="${Math.round(strength*100)}" style="padding:0"></div>
+  <div class="dim" style="margin-top:10px">Dupa salvare o gasesti in lista de actiuni: alege „Reteta: ${name||"nume"}” pentru un buton.</div>
+  <div class="row" style="display:flex;gap:8px"><button class="pri" id="rsave" style="width:auto;flex:1">Salveaza</button><button id="rtest" ${name?"":"disabled"}>Testeaza pe poza curenta</button>${name?`<button id="rdel">Sterge</button>`:""}<button id="rx">Inchide</button></div></div>`;
+  m.querySelectorAll(".rp").forEach(e=>e.onchange=ev=>{items[+e.dataset.i].param=ev.target.value});
+  m.querySelectorAll(".ra").forEach(e=>e.oninput=ev=>{const i=+e.dataset.i;items[i].amt=ev.target.value/100;$("rv"+i).textContent=(+ev.target.value).toFixed(1)+"%"});
+  m.querySelectorAll(".rd").forEach(e=>e.onclick=()=>{items.splice(+e.dataset.i,1);draw()});
+  $("ra2").onclick=()=>{items.push({param:"Exposure",amt:0.05});draw()};
+  $("rs").oninput=e=>{strength=e.target.value/100;$("rsv").textContent=e.target.value+"%"};
+  $("rx").onclick=()=>{m.className="";m.innerHTML=""};
+  $("rsave").onclick=async()=>{const x=await post("/api/recipe_save",{name:name||$("rn").value,items,strength});if(x.error)return alert(x.error);m.className="";m.innerHTML="";choicesKey="";poll()};
+  const t=$("rtest");if(t)t.onclick=async()=>{await post("/api/recipe_save",{name,items,strength});const x=await post("/api/recipe_apply",{name});if(x.error)alert(x.error);poll()};
+  const d=$("rdel");if(d)d.onclick=async()=>{if(confirm("Sterg reteta '"+name+"'?")){await post("/api/recipe_delete",{name});m.className="";m.innerHTML="";choicesKey="";poll()}}};
+ draw()}
+</script></html>

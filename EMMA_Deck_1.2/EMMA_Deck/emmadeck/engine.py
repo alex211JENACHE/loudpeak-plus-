@@ -7,6 +7,16 @@ from . import midi_io
 
 HSL_PREFIX = {"hue": "HueAdjustment", "sat": "SaturationAdjustment", "lum": "LuminanceAdjustment"}
 DEFAULT_SENS = 0.004   # fractiune din intervalul parametrului per "click" de knob
+MERGE_S = 1.5          # rotirile succesive pe acelasi parametru se aduna intr-o singura "miscare"
+MAX_MOVES = 40         # cate miscari tinem minte pentru Undo
+
+
+def nice(param):
+    """'SaturationAdjustmentOrange' -> 'Orange Sat'; 'Exposure' -> 'Exposure'."""
+    for pre, short in (("HueAdjustment", "Hue"), ("SaturationAdjustment", "Sat"), ("LuminanceAdjustment", "Lum")):
+        if param.startswith(pre):
+            return "%s %s" % (param[len(pre):], short)
+    return param
 
 
 def key_of(msg):
@@ -47,10 +57,14 @@ class Engine:
         self.lr, self.keys_press, self.log = lr, keys_press, log
         self.mode = "hue"
         self.dial = "nav"       # "nav" = foto urmatoare/precedenta, "crop" = rotesc cropul
+        self.on_scene = None    # setat de aplicatie: schimba scena (profilul) de pe aparat
+        self.moves = []         # istoric pentru Undo + afisare live: {id,label,items:[(param,frac)],t}
+        self._mlock = threading.Lock()
         self.reload(profile)
 
     def reload(self, profile):
         self.binds = {b["key"]: b for b in profile.get("bindings", [])}
+        self.recipes = profile.get("recipes", {})
         new = float(profile.get("crop_fit", 1.0))
         changed = getattr(self, "crop_fit", None) != new
         self.crop_fit = new
@@ -78,6 +92,7 @@ class Engine:
         elif enc in ("twos", "offset"):
             d = decode_delta(v, enc)
             if d:
+                self._cid = b.get("id")
                 self._turn(a, d, b.get("sens"))
         elif enc == "abs":
             norm = (v + 8192) / 16383.0 if msg.type == "pitchwheel" else v / 127.0
@@ -92,7 +107,9 @@ class Engine:
     def _turn(self, a, d, sens):
         t = a["type"]
         if t in ("slider", "hsl"):
-            self.lr.inc(self._param(a), d * (sens or a.get("sens") or DEFAULT_SENS))
+            param, frac = self._param(a), d * (sens or a.get("sens") or DEFAULT_SENS)
+            self.lr.inc(param, frac)
+            self._record(getattr(self, "_cid", None), nice(param), [(param, frac)], merge=True)
         elif t == "nav":
             self.lr.line("next" if d > 0 else "prev")
         elif t == "dial":
@@ -104,6 +121,57 @@ class Engine:
             self.lr.inc("__cropzoom", d * (sens or a.get("sens") or DEFAULT_SENS))
         elif t == "keys2":
             self.keys_press(a["cw"] if d > 0 else a["ccw"])
+
+    # ---- istoric / Undo / retete ----
+    def _record(self, cid, label, items, merge=False):
+        now = time.time()
+        with self._mlock:
+            last = self.moves[-1] if self.moves else None
+            if merge and last and last.get("merge") and last["label"] == label and now - last["t"] < MERGE_S:
+                param, frac = items[0]
+                last["items"][0] = (param, last["items"][0][1] + frac)
+                last["t"] = now
+                if not last["items"][0][1]:
+                    self.moves.pop()
+            else:
+                self.moves.append({"id": cid, "label": label, "items": list(items), "t": now, "merge": merge})
+                del self.moves[:-MAX_MOVES]
+
+    def recent_moves(self, n=8):
+        """Pentru UI: ultimele miscari, cu schimbarea totala in % din intervalul parametrului."""
+        now = time.time()
+        with self._mlock:
+            out = []
+            for m in self.moves[-n:][::-1]:
+                tot = sum(f for _, f in m["items"]) if len(m["items"]) == 1 else None
+                out.append({"id": m["id"], "label": m["label"], "pct": round(tot * 100, 1) if tot is not None else None,
+                            "n": len(m["items"]), "age": round(now - m["t"], 2)})
+            return out
+
+    def undo(self):
+        """Anuleaza ultima miscare: aplica invers aceeasi fractie (la capete de interval poate ramane o mica diferenta)."""
+        with self._mlock:
+            if not self.moves:
+                return False
+            m = self.moves.pop()
+        for param, frac in m["items"]:
+            self.lr.inc(param, -frac)
+        self.log("undo: %s" % m["label"])
+        return True
+
+    def apply_recipe(self, name, strength=None):
+        r = self.recipes.get(name)
+        if not r:
+            self.log("reteta necunoscuta: %s" % name)
+            return False
+        k = float(r.get("strength", 1.0) if strength is None else strength)
+        items = [(i["param"], float(i["amt"]) * k) for i in r.get("items", []) if i.get("amt")]
+        for param, frac in items:
+            self.lr.inc(param, frac)
+        if items:
+            self._record(None, "Reteta: " + name, items)
+        self.log("reteta '%s' aplicata (%d%%)" % (name, round(k * 100)))
+        return True
 
     def _level(self, a, norm):
         if a["type"] in ("slider", "hsl"):
@@ -139,6 +207,13 @@ class Engine:
             self.lr.line("%s %s" % (a["cmd"], arg) if arg else a["cmd"])
         elif t == "keys":
             self.keys_press(a["combo"])
+        elif t == "undo":
+            self.undo()
+        elif t == "recipe":
+            self.apply_recipe(a["name"])
+        elif t == "scene":
+            if self.on_scene:
+                self.on_scene(a["name"])
         elif t in ("slider", "hsl"):
             self.lr.line("reset %s" % self._param(a))
 

@@ -1,4 +1,4 @@
-# EMMA Deck 1.2
+# EMMA Deck 1.3
 
 Inlocuitor stabil pentru softul Loupedeck, pentru Loupedeck+ (Windows 10 / Linux Mint).
 
@@ -15,6 +15,13 @@ Inlocuitor stabil pentru softul Loupedeck, pentru Loupedeck+ (Windows 10 / Linux
 - Butoane in plus: le adaugi cu nume si le tragi pe poza.
 - Profiluri: salvezi/incarci seturi de atribuiri (sus-dreapta). Culoarea aplicatiei: cele 6 buline.
 - Crop: buton cu "CROP: comuta" -> dialul roteste cropul, sagetile muta cadrul, "CROP ZOOM" strange cadrul.
+
+## Nou in 1.3
+- **Interfata noua**: bara de scene in stanga, aparatul la mijloc, valoarea miscarii apare peste control cand rotesti.
+- **Scene**: salvezi un set de atribuiri (ex. Culling, Culoare, Portret). Scena activa se salveaza singura. Treci intre ele din lista sau cu un buton de pe aparat (actiunea „Scena: ...”). Pune butonul de schimbare in fiecare scena.
+- **Retete**: un buton misca mai multe slidere deodata (ex. „Piele calda”), cu putere reglabila. Se creeaza din „Reteta noua”, apoi o alegi ca actiune pentru un buton.
+- **Undo**: butonul „Undo ultima miscare” (si actiune pentru buton de pe aparat) anuleaza pe rand ultimele miscari de slidere si retete. La capetele intervalului poate ramane o mica diferenta.
+- Nu exista inca: schimbarea automata a scenei dupa modulul Lightroom si citirea valorii reale din Lightroom (pluginul trimite doar comenzi).
 
 Profilul se salveaza in %APPDATA%\EMMADeck\profile.json.
 

@@ -17,7 +17,7 @@ from .engine import Engine, MidiRunner, key_of, raw_value
 from .keys import press
 from .lr_client import LightroomClient
 
-VERSION = "1.2.0"
+VERSION = "1.3.0"
 
 
 def _log(s):
